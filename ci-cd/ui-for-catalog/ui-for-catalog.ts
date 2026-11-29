@@ -6,8 +6,9 @@ import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const catalogRoot = process.cwd();
-const uiRepoUrl = process.env.TMC_UI_REPO_URL ?? 'https://github.com/wot-oss/tmc-ui.git';
-const uiRef = process.env.TMC_UI_REF;
+// `||` because CI systems pass unset variables as empty strings.
+const uiRepoUrl = process.env.TMC_UI_REPO_URL || 'https://github.com/wot-oss/tmc-ui.git';
+const uiRef = process.env.TMC_UI_REF || undefined;
 const uiFolder = 'tmc-ui';
 const uiDirectory = join(catalogRoot, uiFolder);
 const catalogsDirectory = join(uiDirectory, 'public', 'catalog-repos');
@@ -48,7 +49,13 @@ async function main() {
 
   if (existsSync(join(uiDirectory, '.git'))) {
     logProgress(`[1/4] Updating ${uiFolder}`);
-    await run('git', ['-C', uiDirectory, 'pull', '--ff-only'], catalogRoot);
+    // Not `pull`: a clone of a tag has a detached HEAD, and the ref may have changed.
+    await run(
+      'git',
+      ['-C', uiDirectory, 'fetch', '--depth', '1', 'origin', uiRef ?? 'HEAD'],
+      catalogRoot,
+    );
+    await run('git', ['-C', uiDirectory, 'checkout', '--detach', 'FETCH_HEAD'], catalogRoot);
   } else {
     logProgress(`[1/4] Cloning ${uiRepoUrl} into ${uiFolder}`);
     await run(
@@ -71,7 +78,7 @@ async function main() {
 
   logProgress('[3/4] Building catalog index');
   const { mergeCatalogMetadata } = await import(
-    pathToFileURL(join(uiDirectory, 'ci-cd', 'catalog-for-ui.ts')).href
+    pathToFileURL(join(uiDirectory, 'ci-cd', 'catalogs-for-ui.ts')).href
   );
   await mergeCatalogMetadata([catalogName]);
 

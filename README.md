@@ -105,13 +105,13 @@ Each catalog lands in `<name>-<hash>/` and must contain `.tmc/tm-catalog.toc.jso
 
 ### Building the UI from a catalog
 
-`ci-cd/ui-for-catalog.ts` is the reverse of the downloader: it is run from the root of a catalog repository and builds a UI for that catalog. It only uses Node.js built-ins, so the single file can be copied or downloaded into the catalog. It requires Git, pnpm and Node.js >= 22.20.0.
+`ci-cd/ui-for-catalog/ui-for-catalog.ts` is the reverse of the downloader: it is run from the root of a catalog repository and builds a UI for that catalog. It only uses Node.js built-ins, so the single file can be copied or downloaded into the catalog. It requires Git, pnpm and Node.js >= 22.20.0.
 
 ```sh
 node --experimental-strip-types ui-for-catalog.ts
 ```
 
-1. Clones tmc-ui into `<catalog>/tmc-ui` (`git clone --depth 1`), or updates an existing clone (`git pull --ff-only`).
+1. Clones tmc-ui into `<catalog>/tmc-ui` (`git clone --depth 1`), or updates an existing clone (`git fetch --depth 1` and a detached checkout).
 2. Replaces the content of `tmc-ui/public/catalog-repos/` with a copy of the catalog in `<catalog folder name>/`, skipping `tmc-ui`, `.git` and `node_modules`.
 3. Builds the merged index in `tmc-ui/public/catalog-repos/.tmc/`.
 4. Runs `pnpm install --frozen-lockfile` and `pnpm run build` in the clone.
@@ -121,10 +121,21 @@ The catalog must contain `.tmc/tm-catalog.toc.json`. Add `tmc-ui/` to the catalo
 | Variable          | Description                                                                                                                  |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `TMC_UI_REPO_URL` | Git URL of the tmc-ui repository to clone. Default: `https://github.com/wot-oss/tmc-ui.git`.                                 |
-| `TMC_UI_REF`      | Branch or tag to clone. Default: the repository's default branch. Ignored when the clone already exists.                     |
+| `TMC_UI_REF`      | Branch or tag to clone or update to. Default: the repository's default branch.                                               |
 | `IS_STATIC`       | Defaults to `true` in this script, so the build is a static export in `tmc-ui/out/`. Set to `false` for a Node server build. |
 
 These are read from the shell environment, not from `.env`. The other [environment variables](#environment-variables), such as `BASE_PATH`, are passed through to the build; leave `TMC_SERVER_URL` unset so the UI runs in client mode.
+
+#### CI templates for catalog owners
+
+`ci-cd/ui-for-catalog/templates/` contains pipelines that a catalog owner copies once into the catalog repository. They download `ui-for-catalog.ts` on every run, so the catalog always builds with the latest script and UI, and deploy `tmc-ui/out/` to Pages.
+
+| Platform | Template                                             | Copy to                        |
+| -------- | ---------------------------------------------------- | ------------------------------ |
+| GitHub   | `ci-cd/ui-for-catalog/templates/github-workflow.yml` | `.github/workflows/tmc-ui.yml` |
+| GitLab   | `ci-cd/ui-for-catalog/templates/gitlab-ci.yml`       | `.gitlab-ci.yml`               |
+
+Both use the `TMC_UI_REF` variable (default `main`) for the script and the UI; set it to a tag to pin a version.
 
 ## Scripts
 
@@ -133,7 +144,7 @@ These are read from the shell environment, not from `.env`. The other [environme
 | `pnpm dev`                                             | Development server on port 5173        |
 | `pnpm build` / `pnpm start`                            | Production build / serve               |
 | `pnpm catalogs:download`                               | Download and merge catalogs            |
-| `ci-cd/ui-for-catalog.ts`                              | Build the UI from inside a catalog     |
+| `ci-cd/ui-for-catalog/ui-for-catalog.ts`               | Build the UI from inside a catalog     |
 | `pnpm format` / `pnpm format:check`                    | Prettier write / check                 |
 | `pnpm test`                                            | Vitest in watch mode                   |
 | `pnpm test:run`, `pnpm test:coverage`                  | All Vitest suites once / with coverage |

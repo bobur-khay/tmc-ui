@@ -19,7 +19,7 @@
     "build": "next build",
     "start": "next start",
     "catalogs-for-ui": "node --experimental-strip-types ci-cd/catalogs-for-ui.ts",
-    "ui-for-catalog": "node --experimental-strip-types ci-cd/ui-for-catalog.ts",
+    "ui-for-catalog": "node --experimental-strip-types ci-cd/ui-for-catalog/ui-for-catalog.ts",
     "test": "vitest",
     "test:run": "vitest run",
     "test:unit": "vitest run tests/unit",
