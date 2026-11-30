@@ -15,10 +15,6 @@ concurrency:
   group: 'pages'
   cancel-in-progress: false
 
-env:
-  # Branch or tag of tmc-ui used for both the build script and the UI. Pin a tag for reproducible builds.
-  TMC_UI_REF: ${{ vars.TMC_UI_REF || 'main' }}
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -38,7 +34,7 @@ jobs:
           COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
         run: |
           corepack enable
-          curl -fsSL "https://raw.githubusercontent.com/wot-oss/tmc-ui/$TMC_UI_REF/ci-cd/ui-for-catalog/ui-for-catalog.ts" -o "$RUNNER_TEMP/ui-for-catalog.mts"
+          curl -fsSL "https://raw.githubusercontent.com/wot-oss/tmc-ui/main/ci-cd/ui-for-catalog/ui-for-catalog.ts" -o "$RUNNER_TEMP/ui-for-catalog.mts"
           node "$RUNNER_TEMP/ui-for-catalog.mts"
       - name: Verify static artifact
         run: test -s tmc-ui/out/index.html

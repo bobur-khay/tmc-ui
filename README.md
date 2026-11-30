@@ -135,8 +135,6 @@ These are read from the shell environment, not from `.env`. The other [environme
 | GitHub   | `ci-cd/ui-for-catalog/templates/github-workflow.yml` | `.github/workflows/tmc-ui.yml` |
 | GitLab   | `ci-cd/ui-for-catalog/templates/gitlab-ci.yml`       | `.gitlab-ci.yml`               |
 
-Both use the `TMC_UI_REF` variable (default `main`) for the script and the UI; set it to a tag to pin a version.
-
 ## Scripts
 
 | Script                                                 | Purpose                                |

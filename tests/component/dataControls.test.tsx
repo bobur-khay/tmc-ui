@@ -65,7 +65,7 @@ describe('FilterOptions', () => {
     );
 
     const group = screen.getByLabelText('repository options');
-    expect(within(group).getByRole('checkbox', { name: 'example-catalog' })).toHaveAttribute(
+    expect(within(group).getByRole('radio', { name: 'example-catalog' })).toHaveAttribute(
       'value',
       'example-catalog-a32da3c49684',
     );

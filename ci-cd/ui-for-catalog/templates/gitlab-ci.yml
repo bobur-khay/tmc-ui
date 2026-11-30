@@ -7,15 +7,13 @@ workflow:
     - if: '$CI_PIPELINE_SOURCE == "web"'
 
 variables:
-  # Branch or tag of tmc-ui used for both the build script and the UI. Pin a tag for reproducible builds.
-  TMC_UI_REF: main
   COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
 
 pages:
   image: node:24.21.0-bookworm
   script:
     - corepack enable
-    - curl -fsSL "https://raw.githubusercontent.com/wot-oss/tmc-ui/$TMC_UI_REF/ci-cd/ui-for-catalog/ui-for-catalog.ts" -o /tmp/ui-for-catalog.mts
+    - curl -fsSL "https://raw.githubusercontent.com/wot-oss/tmc-ui/main/ci-cd/ui-for-catalog/ui-for-catalog.ts" -o /tmp/ui-for-catalog.mts
     - |
       BASE_PATH="$(node -p 'new URL(process.env.CI_PAGES_URL).pathname.replace(/\/+$/, "")')"
       export BASE_PATH

@@ -34,8 +34,8 @@ describe('inventory page in server mode without authentication', () => {
     renderApp();
 
     expect(await screen.findByRole('checkbox', { name: 'omniuser' })).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'main' })).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'staging' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'main' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'staging' })).toBeInTheDocument();
     for (const { value } of PROTOCOLS) {
       expect(screen.getByRole('checkbox', { name: value })).toBeInTheDocument();
     }
@@ -67,7 +67,7 @@ describe('inventory page in server mode without authentication', () => {
     renderApp();
     await findSummary('Showing all 3 TMs');
 
-    await user.click(await screen.findByRole('checkbox', { name: 'staging' }));
+    await user.click(await screen.findByRole('radio', { name: 'staging' }));
     await waitFor(() => expect(lastInventoryQuery(server).repo).toBe('staging'));
   });
 

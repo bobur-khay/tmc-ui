@@ -19,7 +19,7 @@ test.describe('inventory (server mode)', () => {
   });
 
   test('loads the filter options from the TMC server', async ({ page }) => {
-    await expect(page.getByLabel('repository options').getByRole('checkbox')).toHaveCount(2);
+    await expect(page.getByLabel('repository options').getByRole('radio')).toHaveCount(2);
     await expect(page.getByLabel('author options').getByLabel('omniuser')).toBeVisible();
     await expect(page.getByLabel('protocol options').getByLabel('mqtt')).toBeVisible();
   });
