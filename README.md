@@ -76,6 +76,10 @@ Read from `.env` (see `.env.example`) at **build time** and inlined into the bun
 
 Legacy names are still accepted: `VITE_SERVER_URL`, `VITE_TOKEN_URL`, `VITE_EDITDOR_URL`, `VITE_PLAYGROUND_URL`, `VITE_SETUP_CREDENTIALS_MESSAGE`, `CATALOG_REPO_URL`.
 
+`CREDENTIALS_SETUP_MESSAGE` replaces the underlined text on the credentials form:
+
+<img src="public/credentials_setup_message.png" alt="Where CREDENTIALS_SETUP_MESSAGE appears on the credentials form" width="400">
+
 ## Getting started
 
 ```sh
